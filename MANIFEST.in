@@ -1,0 +1,2 @@
+include src/cpp/*.h
+include src/cpp/*.cpp

@@ -1,0 +1,41 @@
+# TODO: prima della pubblicazione su PyPI verificare la disponibilita' del
+# nome "persistence" (quasi certamente occupato); candidati: alphanap,
+# persistence-cd. Il nome del modulo importabile resta "persistence".
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "persistence"
+version = "2.0.0"
+description = "Community detection by persistence maximisation (Milano algorithm): persistence probability, NAP and Scaled-NAP measures, C++20 core."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-2.0-or-later"
+authors = [
+    { name = "Alessandro Avellone", email = "alessandro.avellone@unimib.it" },
+    { name = "Paolo Bartesaghi", email = "paolo.bartesaghi@unimi.it" },
+    { name = "Stefano Benati", email = "stefano.benati@unitn.it" },
+    { name = "Rosanna Grassi", email = "rosanna.grassi@unimib.it" },
+]
+keywords = ["community-detection", "networks", "graph", "clustering", "persistence"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+networkx = ["networkx>=2.6"]
+
+[project.urls]
+"Paper (2025)" = "https://doi.org/10.1016/j.ins.2025.123032"
+"Paper (2023)" = "https://doi.org/10.1007/s10288-023-00559-z"
+"Source Code" = "https://github.com/aavellone/persistencePython"
+"Bug Tracker" = "https://github.com/aavellone/persistencePython/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["persistence"]
