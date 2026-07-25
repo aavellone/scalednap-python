@@ -255,14 +255,17 @@ decltype(auto) dispatch_measure(double h0, std::size_t num_threads, Callable&& f
             return func(m);
         }
     } else {
+        // Argomenti template espliciti: MSVC non deduce via CTAD dal default
+        // template argument con costruttore senza argomenti (errore C3538);
+        // clang/gcc lo accettano, ma <double> e' portabile ovunque.
         if (h0 < 0.0) {
-            Milano::PersistenceMeasure m;
+            Milano::PersistenceMeasure<double> m;
             return func(m);
         } else if (h0 == 0.0) {
-            Milano::PersistenceModularityMeasure m;
+            Milano::PersistenceModularityMeasure<double> m;
             return func(m);
         } else {
-            Milano::PersistenceModularityDensityMeasure m(h0);
+            Milano::PersistenceModularityDensityMeasure<double> m(h0);
             return func(m);
         }
     }
