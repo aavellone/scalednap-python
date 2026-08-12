@@ -1,12 +1,12 @@
 // ***********************************************************************
-// pywrapper.cpp — CPython C-API bridge for the persistence package.
+// pywrapper.cpp — CPython C-API bridge for the scalednap package.
 //
 // Mirrors rwrapper.cpp (R bindings) one-to-one: same core headers, same
 // dispatch on H0/num_threads, same master-seed derivation (SplitMix64),
 // same dual-form seed handling (int master seed vs digit-string exact
 // 64-bit seed). No dependencies beyond Python.h and the C++20 core.
 //
-// Exposed as the private module `persistence._core`; the public API with
+// Exposed as the private module `scalednap._core`; the public API with
 // validation and docstrings lives in persistence/__init__.py.
 // ***********************************************************************
 
@@ -688,18 +688,18 @@ static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
 
 static PyMethodDef core_methods[] = {
     {"cluster_milano", py_cluster_milano, METH_VARARGS,
-     "Low-level binding: see persistence.cluster_milano."},
+     "Low-level binding: see scalednap.cluster_milano."},
     {"global_persistence", py_global_persistence, METH_VARARGS,
-     "Low-level binding: see persistence.global_persistence."},
+     "Low-level binding: see scalednap.global_persistence."},
     {"local_persistence", py_local_persistence, METH_VARARGS,
-     "Low-level binding: see persistence.local_persistence."},
+     "Low-level binding: see scalednap.local_persistence."},
     {nullptr, nullptr, 0, nullptr}
 };
 
 static struct PyModuleDef core_module = {
     PyModuleDef_HEAD_INIT,
-    "persistence._core",
-    "C++ core bindings for the persistence package (Milano algorithm).",
+    "scalednap._core",
+    "C++ core bindings for the scalednap package (Milano algorithm).",
     -1,
     core_methods,
     nullptr, nullptr, nullptr, nullptr

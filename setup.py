@@ -18,7 +18,7 @@ else:
 setup(
     ext_modules=[
         Extension(
-            "persistence._core",
+            "scalednap._core",
             sources=["src/cpp/pywrapper.cpp"],
             include_dirs=["src/cpp"],
             language="c++",

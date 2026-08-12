@@ -1,7 +1,7 @@
-"""persistence — community detection by persistence maximisation.
+"""scalednap — community detection by persistence maximisation.
 
 Python bindings for the Milano algorithm C++20 core. The same core powers
-the command-line tool and the R package `persistence`: given the same
+the command-line tool and the R package `scalednap`: given the same
 master seed, the three interfaces produce bit-identical results.
 
 Quality measures (selected by ``H0``):
@@ -15,10 +15,10 @@ Public functions: :func:`cluster_milano`, :func:`global_persistence`,
 :func:`local_persistence`.
 """
 
-from persistence import _core
+from . import _core
 
 __all__ = ["cluster_milano", "global_persistence", "local_persistence"]
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 
 # ---------------------------------------------------------------------------

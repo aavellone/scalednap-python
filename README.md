@@ -1,8 +1,8 @@
-# persistence (Python)
+# scalednap (Python)
 
 Community detection by persistence maximisation (Milano algorithm).
 Python bindings for the same C++20 core used by the command-line tool and
-by the R package `persistence`: given the same master seed, the three
+by the R package `scalednap`: given the same master seed, the three
 interfaces produce bit-identical results.
 
 ## Measures (parameter `H0`)
@@ -24,26 +24,26 @@ Requires a C++20 compiler. No runtime dependencies.
 ## Usage
 
 ```python
-import persistence
+import scalednap
 
 vertex = [1, 2, 3, 4, 5, 6, 7]
 edges = [(1, 2), (1, 3), (1, 4), (2, 3), (3, 4), (4, 5), (5, 6), (5, 7), (6, 7)]
 
-res = persistence.cluster_milano(vertex, edge_list=edges, seed=42, n_restarts=10)
+res = scalednap.cluster_milano(vertex, edge_list=edges, seed=42, n_restarts=10)
 res["membership"]       # 1-based cluster labels
 res["score"]            # objective value
 res["seed"]             # master seed (reproduces the whole experiment)
 res["seed_winning"]     # exact 64-bit seed of the winning restart (str)
 
 # Reproduce the single winning restart directly:
-again = persistence.cluster_milano(vertex, edge_list=edges, seed=res["seed_winning"])
+again = scalednap.cluster_milano(vertex, edge_list=edges, seed=res["seed_winning"])
 assert again["membership"] == res["membership"]
 
 # Score an existing partition:
-persistence.global_persistence(vertex, edge_list=edges,
+scalednap.global_persistence(vertex, edge_list=edges,
                                membership=[1, 1, 1, 1, 2, 2, 2])
 # Score a single cluster (binary incidence vector):
-persistence.local_persistence(vertex, edge_list=edges,
+scalednap.local_persistence(vertex, edge_list=edges,
                               cluster=[1, 1, 1, 1, 0, 0, 0])
 ```
 
