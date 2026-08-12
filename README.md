@@ -65,3 +65,10 @@ vertex/edge lists (no dependency: duck-typed).
 ```bash
 python -m unittest discover tests -v
 ```
+
+## Authors
+
+- Alessandro Avellone (University of Milano-Bicocca)
+- Paolo Bartesaghi (University of Milan)
+- Stefano Benati (University of Trento)
+- Rosanna Grassi (University of Milano-Bicocca)
