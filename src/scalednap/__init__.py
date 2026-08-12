@@ -18,7 +18,7 @@ Public functions: :func:`cluster_milano`, :func:`global_persistence`,
 from . import _core
 
 __all__ = ["cluster_milano", "global_persistence", "local_persistence"]
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 
 # ---------------------------------------------------------------------------
