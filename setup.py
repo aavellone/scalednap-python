@@ -11,12 +11,12 @@ if sys.platform == "win32":
 else:
     extra_compile_args = ["-std=c++20", "-O2", "-ffp-contract=off"]
     if sys.platform == "darwin":
-        # Il core usa std::format/std::to_chars, disponibili nella libc++
-        # di sistema solo da macOS 13.3: senza questo minimo il deployment
-        # target ereditato dal build di Python fa fallire la compilazione.
-        os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "13.3")
-        extra_compile_args.append("-mmacosx-version-min=13.3")
-        extra_link_args.append("-mmacosx-version-min=13.3")
+        # The oldest macOS supported, the same as the R package on CRAN.
+        # Without it the extension would take the target of the running
+        # Python, which can be older.
+        os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "11.0")
+        extra_compile_args.append("-mmacosx-version-min=11.0")
+        extra_link_args.append("-mmacosx-version-min=11.0")
 
 setup(
     ext_modules=[

@@ -22,7 +22,8 @@ pip install scalednap
 
 No runtime dependencies. Where no binary wheel is available, `pip` builds the
 package from source, which requires a recent C++20 compiler and standard
-library (GCC >= 13, Visual Studio 2022, or Xcode on macOS >= 13.3).
+library (for example GCC 13, Visual Studio 2022, or Xcode 14.3 on macOS 11 or
+later).
 
 ## Usage
 
