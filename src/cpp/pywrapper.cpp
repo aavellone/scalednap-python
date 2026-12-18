@@ -1,5 +1,5 @@
 // ***********************************************************************
-// pywrapper.cpp — CPython C-API bridge for the scalednap package.
+// pywrapper.cpp — CPython C-API bridge for the persistence package.
 //
 // Mirrors rwrapper.cpp (R bindings) one-to-one: same core headers, same
 // dispatch on H0/num_threads, same master-seed derivation (SplitMix64),
@@ -27,7 +27,7 @@
 #include <optional>
 
 #include "my_exception.h"
-#include "random.h"
+#include "core_random.h"
 #include "grafi.h"
 #include "community_measure.h"
 #include "milano_algorithm.h"
@@ -157,8 +157,11 @@ public:
         }
     }
 
-    Milano::UGraph buildGraph() const {
-        return Milano::UGraph(position_to_vertex.size(), edge_list);
+    // Builds the graph and frees the edge list, which is no longer needed.
+    Milano::UGraph buildGraph() {
+        Milano::UGraph g(position_to_vertex.size(), edge_list);
+        Milano::EdgeList().swap(edge_list);
+        return g;
     }
 
     std::size_t vertexCount() const { return position_to_vertex.size(); }
@@ -416,7 +419,7 @@ static PyObject* py_local_persistence(PyObject*, PyObject* args) {
 //                n_restarts, tol, max_level, num_threads, collect_stats)
 //   -> {"membership": [int], "score": float, "clusters_value": [float]|None,
 //       "iterations": [int], "seed": int|None, "winning_restart": int,
-//       "seed_winning": str}
+//       "seed_winning": str, "levels_per_iteration": [int]}
 static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
     PyObject *vertex_o, *edge_src_o, *edge_dst_o, *weights_o, *membership_o,
              *h0_o, *seed_o, *n_restarts_o, *tol_o, *max_level_o,
@@ -447,8 +450,11 @@ static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
         vertex_size = data.vertexCount();
 
         Milano::UGraph grafo = data.buildGraph();
-        Milano::Partition start_partition =
-            buildInitialPartition(loadMembershipVector(membership_o, vertex_size));
+        // Initial partition passed to Milano as the unified membership vector
+        // (1-based -> 0-based; empty means singletons). No Partition build.
+        std::vector<std::uint64_t> start_membership =
+            loadMembershipVector(membership_o, vertex_size);
+        for (auto& c : start_membership) c = (c > 0) ? c - 1 : 0;
 
         // n_restarts: numero di restart indipendenti (default 1).
         std::size_t n_restarts = 1;
@@ -509,8 +515,8 @@ static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
             seeds.push_back(direct_value);
         } else {
             if (master_seed == 0) {
-                master_seed = Milano::Random::GENERATORE_SEED_RANDOM
-                              .RndNextInt(1, 0x7FFFFFFF);
+                master_seed = core::Random::Shared()
+                              .NextInt(1, 0x7FFFFFFF);
             }
             // Derivazione deterministica dal master seed (stessa logica
             // di execute_and_measure a singola replica).
@@ -520,18 +526,16 @@ static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
             }
         }
 
-        // Threshold: dinamico se None, esplicito altrimenti.
-        double threshold = 1e-7;
+        // Threshold: 0 (strict improvement) se None, esplicito altrimenti.
+        double threshold = 0.0;
         if (tol_o != Py_None) {
             threshold = PyFloat_AsDouble(tol_o);
             if (threshold == -1.0 && PyErr_Occurred()) {
                 PyErr_Clear();
-                throw MyException("tol must be a positive number or None");
+                throw MyException("tol must be a number >= 0 or None");
             }
-        } else {
-            double ts = grafo.TotalWeight() * 2.0;
-            if (ts > 0.0)
-                threshold = std::clamp(1.0 / (10.0 * ts), 1e-10, 1e-6);
+            if (!(threshold >= 0.0) || !std::isfinite(threshold))
+                throw MyException("tol must be a number >= 0 or None");
         }
 
         // max_level: 0 = illimitato.
@@ -570,7 +574,7 @@ static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
         try {
             auto [res, bv] = dispatch_measure(h0, num_threads, [&](auto& measure) {
                 Milano::MilanoResult r = Milano::milano_communities(
-                    grafo, measure, start_partition, threshold, max_level,
+                    grafo, measure, start_membership, threshold, max_level,
                     collect_stats, seeds, num_threads);
                 // Con collect_stats gli score per cluster sono gia' calcolati:
                 // il globale e' la loro somma (stessa semantica di globalScore).
@@ -615,6 +619,13 @@ static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
     iterations_out.reserve(milano_res->move_node_iterations.size());
     for (auto it : milano_res->move_node_iterations) {
         iterations_out.push_back(static_cast<std::int64_t>(it));
+    }
+
+    // Chiamate di moveNode (livelli) di ciascuna iterazione del punto fisso.
+    std::vector<std::int64_t> levels_out;
+    levels_out.reserve(milano_res->levels_per_iteration.size());
+    for (auto it : milano_res->levels_per_iteration) {
+        levels_out.push_back(static_cast<std::int64_t>(it));
     }
 
     // Indice (1-based) del restart che ha prodotto la partizione vincente.
@@ -677,6 +688,10 @@ static PyObject* py_cluster_milano(PyObject*, PyObject* args) {
         return nullptr;
     }
 
+    if (!dictSetSteal(result.get(), "levels_per_iteration", toPyIntList(levels_out))) {
+        return nullptr;
+    }
+
     return result.release();
 }
 
@@ -699,7 +714,7 @@ static PyMethodDef core_methods[] = {
 static struct PyModuleDef core_module = {
     PyModuleDef_HEAD_INIT,
     "scalednap._core",
-    "C++ core bindings for the scalednap package (Milano algorithm).",
+    "C++ core bindings for the persistence package (Milano algorithm).",
     -1,
     core_methods,
     nullptr, nullptr, nullptr, nullptr

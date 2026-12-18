@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scalednap"
-version = "1.0.2"
+version = "2.0.0"
 description = "Community detection by persistence maximisation (Milano algorithm): persistence probability, NAP and Scaled-NAP measures, C++20 core."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -21,6 +21,7 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
     "Programming Language :: C++",
+    "Typing :: Typed",
     "Topic :: Scientific/Engineering",
 ]
 
@@ -36,3 +37,6 @@ networkx = ["networkx>=2.6"]
 [tool.setuptools]
 package-dir = { "" = "src" }
 packages = ["scalednap"]
+
+[tool.setuptools.package-data]
+scalednap = ["py.typed"]
