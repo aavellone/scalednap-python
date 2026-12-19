@@ -306,10 +306,11 @@ def cluster_milano(x: Any,
     last iteration a full move-node sweep of the original graph moved no
     vertex and nothing had to be split, so the returned partition is a local
     optimum with respect to moving a single vertex into a neighbouring
-    community (up to ``tol``) and all its communities are connected. The
-    iterations after the first one re-examine only the vertices near the
-    last moves after an initial full sweep. Every restart is run to its
-    fixed point before the best one is selected.
+    community (up to ``tol`` and to the rounding of floating-point
+    arithmetic) and all its communities are connected, whatever
+    ``num_threads``. The iterations after the first one re-examine only the
+    vertices near the last moves after an initial full sweep. Every restart
+    is run to its fixed point before the best one is selected.
 
     Parameters
     ----------

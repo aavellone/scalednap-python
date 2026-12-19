@@ -1,5 +1,5 @@
 // ***********************************************************************
-// pywrapper.cpp — CPython C-API bridge for the persistence package.
+// pywrapper.cpp — CPython C-API bridge for the scalednap package.
 //
 // Mirrors rwrapper.cpp (R bindings) one-to-one: same core headers, same
 // dispatch on H0/num_threads, same master-seed derivation (SplitMix64),
@@ -714,7 +714,7 @@ static PyMethodDef core_methods[] = {
 static struct PyModuleDef core_module = {
     PyModuleDef_HEAD_INIT,
     "scalednap._core",
-    "C++ core bindings for the persistence package (Milano algorithm).",
+    "C++ core bindings for the scalednap package (Milano algorithm).",
     -1,
     core_methods,
     nullptr, nullptr, nullptr, nullptr

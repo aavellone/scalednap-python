@@ -596,6 +596,24 @@ class TestFixedPoint(unittest.TestCase):
                 self.assertEqual(lpi[-1], 1)
                 self.assertEqual(r["iterations"][-1], 1)
 
+    def test_ties(self):
+        # Spostamenti alla pari a meno dell'arrotondamento (H0 = 1 e' la modularita'):
+        # con questi semi un'iterazione finisce con lo score della precedente; deve
+        # proseguire fino a uno sweep senza spostamenti, non fermarsi li'.
+        edges = [(0, 2), (0, 5), (0, 9), (1, 2), (2, 6), (2, 10), (3, 6), (3, 10),
+                 (4, 7), (4, 11), (5, 8), (5, 12), (6, 12), (9, 12), (10, 11)]
+        for s in ("10", "12", "28", "38", "40"):
+            r = scalednap.cluster_milano(list(range(13)), edge_list=edges, H0=1, seed=s)
+            self.assertEqual(_improving_moves(list(range(13)), edges, r["membership"], 1, 1e-12), 0)
+            self.assertEqual((r["levels_per_iteration"][-1], r["iterations"][-1]), (1, 1))
+
+    def test_threads(self):
+        for h0 in (None, 0, 0.5, 1):
+            r = self.run_milano(H0=h0, seed=3, n_restarts=2, num_threads=2)
+            self.assertEqual(_improving_moves(self.V, self.E, r["membership"], h0, 1e-12), 0)
+            self.assertTrue(_communities_connected(self.V, self.E, r["membership"]))
+            self.assertEqual((r["levels_per_iteration"][-1], r["iterations"][-1]), (1, 1))
+
     def test_not_vacuous(self):
         # qualche esecuzione richiede lavoro oltre la prima iterazione
         n_iter = [len(self.run_milano(H0=0.5, seed=s)["levels_per_iteration"])
