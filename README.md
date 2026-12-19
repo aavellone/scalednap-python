@@ -95,7 +95,8 @@ community = dict(zip(G, res["membership"]))   # vertex -> community
 - `tol` defaults to 0: a vertex moves only if the score strictly increases.
 - `max_level` is the maximum number of sweeps of each move-node phase (version
   1 wrongly documented it as the number of aggregation levels).
-- Edge weights must be finite and positive; any other weight is an error.
+- Edge weights must be finite and positive, with a sum between 1e-300 and
+  1e300; any other weight is an error.
 - Cluster labels and incidence vectors with non-integer values are an error
   (they were truncated); numpy scalars are accepted for every numeric argument.
 

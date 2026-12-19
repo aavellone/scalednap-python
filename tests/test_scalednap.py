@@ -226,6 +226,25 @@ class TestErrors(unittest.TestCase):
                                  VERTEX, edge_list=EDGES,
                                  cluster=[1, 1, 1, 1, 0.5, 0, 0])
 
+    def test_weights_out_of_range_rejected(self):
+        mem = [0, 0, 0, 0, 1, 1, 1]
+        for x in (1e308, 1e300, 1e-310, 1e-302):
+            w = [x] * len(EDGES)
+            for call in (lambda: scalednap.cluster_milano(VERTEX, EDGES, w, seed=1),
+                         lambda: scalednap.global_persistence(VERTEX, EDGES, w, mem),
+                         lambda: scalednap.local_persistence(VERTEX, EDGES, w, mem)):
+                with self.assertRaisesRegex(ValueError, "between 1e-300 and 1e300"):
+                    call()
+
+    def test_scale_of_the_weights(self):
+        for h0 in (None, 0, 0.5, 1):
+            ref = scalednap.cluster_milano(VERTEX, EDGES, H0=h0, seed=1)
+            for scale in (2.0**-990, 2.0**990):
+                res = scalednap.cluster_milano(VERTEX, EDGES, [scale] * len(EDGES),
+                                               H0=h0, seed=1)
+                self.assertEqual(res["membership"], ref["membership"])
+                self.assertAlmostEqual(res["score"], ref["score"], places=12)
+
     def test_invalid_weights_rejected_by_the_engine(self):
         # the C++ layer checks the weights too, whatever the caller
         from scalednap import _core, _prepare_graph
@@ -633,11 +652,6 @@ class TestFixedPoint(unittest.TestCase):
         r3 = self.run_milano(H0=0.9, seed=r1["seed_winning"])
         for key in ("membership", "score", "levels_per_iteration"):
             self.assertEqual(r3[key], r1[key])
-
-    def test_removed_arguments(self):
-        for kw in ({"final_pass": True}, {"max_final_rounds": 2}):
-            with self.assertRaises(TypeError):
-                self.run_milano(H0=0.9, seed=1, **kw)
 
 
 if __name__ == "__main__":

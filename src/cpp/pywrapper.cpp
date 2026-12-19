@@ -7,7 +7,7 @@
 // 64-bit seed). No dependencies beyond Python.h and the C++20 core.
 //
 // Exposed as the private module `scalednap._core`; the public API with
-// validation and docstrings lives in persistence/__init__.py.
+// validation and docstrings lives in scalednap/__init__.py.
 // ***********************************************************************
 
 #define PY_SSIZE_T_CLEAN

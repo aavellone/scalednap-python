@@ -21,7 +21,8 @@ The value of a cluster with s(C) = 0 (empty, or made of isolated vertices) is
 ``H0=1`` it is the modularity.
 
 The graph is undirected and simple: each edge is listed once, in either
-direction, and a repeated edge is an error. Self-loops are ignored.
+direction, and a repeated edge is an error. Self-loops are ignored. The sum of
+the edge weights must be between 1e-300 and 1e300.
 
 Public functions: :func:`cluster_milano`, :func:`global_persistence`,
 :func:`local_persistence`.
@@ -162,6 +163,11 @@ def _normalize_weights(weights, n_edges):
         raise ValueError(f"weights must have length {n_edges}.")
     if any(w != w or w in (float("inf"), float("-inf")) or w <= 0 for w in out):
         raise ValueError("weights must be positive finite values.")
+    # Beyond these bounds the strengths, their sum or its inverse leave the
+    # range of double precision.
+    if out and not 1e-300 <= sum(out) <= 1e300:
+        raise ValueError("the sum of the weights must be between 1e-300 and 1e300: "
+                         "rescale them.")
     return out
 
 
