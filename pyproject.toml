@@ -10,10 +10,13 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = "GPL-2.0-or-later"
 authors = [
+    { name = "Alessandro Avellone" },
+    { name = "Paolo Bartesaghi" },
+    { name = "Stefano Benati" },
+    { name = "Rosanna Grassi" },
+]
+maintainers = [
     { name = "Alessandro Avellone", email = "alessandro.avellone@unimib.it" },
-    { name = "Paolo Bartesaghi", email = "paolo.bartesaghi@unimi.it" },
-    { name = "Stefano Benati", email = "stefano.benati@unitn.it" },
-    { name = "Rosanna Grassi", email = "rosanna.grassi@unimib.it" },
 ]
 keywords = ["community-detection", "networks", "graph", "clustering", "persistence"]
 classifiers = [
